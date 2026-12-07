@@ -7,5 +7,5 @@
 	# changes, so the release PR bumping it is what ships an update.
 	versionFile = .claude-plugin/plugin.json
 	changelog = true
-	majorLabels = kind/breaking-change
-	minorLabels = kind/feature,kind/deprecation
+	majorLabels = tagpr:major
+	minorLabels = kind/breaking-change,kind/feature,kind/deprecation

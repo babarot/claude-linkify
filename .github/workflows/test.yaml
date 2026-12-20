@@ -22,12 +22,21 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+      # Installed with mise rather than claude.ai/install.sh, which runs a
+      # script it does not verify; mise checks the release's checksum
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.9.18
+          install: false
       - name: Install Claude Code
         run: |
-          curl -fsSL https://claude.ai/install.sh | bash
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Show the version
-        run: claude --version
+          mise use -g claude@latest
+          dirname "$(mise which claude)" >> "$GITHUB_PATH"
+          mise x -- claude --version
+        env:
+          # mise-action does not pass its token on, and unauthenticated
+          # GitHub API calls hit the rate limit on shared runners
+          MISE_GITHUB_TOKEN: ${{ github.token }}
       - name: Validate
         run: claude plugin validate --strict .
       - name: Test
